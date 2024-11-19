@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant - Menu</title>
+  <!-- Lien vers Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- ===============================================-->
+  <!--    Favicons    -->
+  <!-- ===============================================-->
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicons/favicon-16x16.png">
+  <link rel="shortcut icon" type="image/x-icon" href="assets/img/favicons/favicon.ico">
+  <link rel="manifest" href="assets/img/favicons/manifest.json">
+  <meta name="msapplication-TileImage" content="assets/img/favicons/mstile-150x150.png">
+  <meta name="theme-color" content="#ffffff">
+
+
+  <!-- ===============================================-->
+  <!--    Stylesheets  <script src="../src/auth.js"></script>    -->
+  <!-- ===============================================-->
+  <link href="assets/css/theme.css" rel="stylesheet" />
+
+  <script src="../src/menu-item.js"></script>
+
+</head>
+<body>
+<div class="modal fade" id="restaurant-modal" tabindex="-1" aria-labelledby="restaurant-modal-title" aria-hidden="true"></div>
+<main class="main" id="top">
+  <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top" data-navbar-on-scroll="data-navbar-on-scroll">
+    <div class="container"><a class="navbar-brand d-inline-flex" href="home.html"><img class="d-inline-block" src="assets/img/gallery/logo.svg" alt="logo" />
+      <span class="text-1000 fs-3 fw-bold ms-2 text-gradient">AppFood</span>
+    </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"> </span></button>
+
+
+      <div class="dropdown">
+        <button class="btn btn-danger dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+          Menu options
+        </button>
+        <div class="dropdown-menu">
+          <a class="dropdown-item" href="#">Mes commandes</a>
+          <a class="dropdown-item" href="#">Restaurants</a>
+          <a class="dropdown-item" href="#">Mon compte</a>
+        </div>
+      </div>
+
+
+      <div class="collapse navbar-collapse border-top border-lg-0 my-2 mt-lg-0" id="navbarSupportedContent">
+        <div class="mx-auto pt-5 pt-lg-0 d-block d-lg-none d-xl-block">
+          <p class="mb-0 fw-bold text-lg-center">Deliver to: <i class="fas fa-map-marker-alt text-warning mx-2"></i><span class="fw-normal">Current Location </span><span>2500 Boulevard de université, J1K2R1 </span></p>
+        </div>
+
+        <div class="d-flex mt-4 mt-lg-0 ms-lg-auto ms-xl-0">
+          <div class="input-group-icon pe-2"><i class="fas fa-search input-box-icon text-primary"></i>
+            <input class="form-control border-0 input-box bg-100" type="search" placeholder="Search Food" aria-label="Search" />
+          </div>
+          <div id="user-info">
+            <a href="login.html" class="btn btn-white shadow-warning text-warning"> <i class="fas fa-user me-2"></i>Login</a>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </nav>
+
+  <section>
+    <div class="container mt-5">
+
+      <div class="card p-3">
+        <div class="d-flex align-items-center">
+          <!-- Image de profil -->
+          <img src="assets/img/profile/default-user.png" alt="Photo de profil" class="rounded-circle profile-pic me-3">
+
+          <!-- Informations utilisateur -->
+          <div>
+            <h4 class="mb-0">Hassan K</h4>
+            <p class="mb-1 text-muted">h.kajila@gmail.com</p>
+            <p class="mb-1"><strong>Téléphone:</strong> 819 456 7000</p>
+            <p class="mb-0"><strong>Adresse:</strong> 17, Galt Est, Sherbrooke, QC</p>
+          </div>
+        </div>
+      </div>
+      <!-- Titre du restaurant -->
+      <div class="text-center mb-4">
+        <h1 class="display-5">Nom du Restaurant</h1>
+        <p class="text-muted">Cuisine: Italienne</p>
+      </div>
+
+      <!-- Liste de Menu Items -->
+      <div class="card">
+        <div class="card-body">
+          <h3 class="card-title text-center mb-4">Menu</h3>
+
+          <!-- Boucle sur chaque item de menu pour l'afficher -->
+          <ul class="list-group">
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <h5 class="mb-1">Pizza Margherita</h5>
+                <p class="mb-1">Tomate, mozzarella, basilic</p>
+                <small class="text-muted">Plat principal</small>
+              </div>
+              <span class="badge bg-primary rounded-pill">$10.99</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <h5 class="mb-1">Pasta Carbonara</h5>
+                <p class="mb-1">Crème, pancetta, parmesan</p>
+                <small class="text-muted">Plat principal</small>
+              </div>
+              <span class="badge bg-primary rounded-pill">$12.50</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <h5 class="mb-1">Salade César</h5>
+                <p class="mb-1">Laitue, croûtons, poulet, parmesan</p>
+                <small class="text-muted">Entrée</small>
+              </div>
+              <span class="badge bg-primary rounded-pill">$7.99</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <h5 class="mb-1">Tiramisu</h5>
+                <p class="mb-1">Café, mascarpone, cacao</p>
+                <small class="text-muted">Dessert</small>
+              </div>
+              <span class="badge bg-primary rounded-pill">$6.50</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+</main>
+
+<!-- ===============================================-->
+<!--    JavaScripts-->
+<!-- ===============================================-->
+<script src="vendors/@popperjs/popper.min.js"></script>
+<script src="vendors/bootstrap/bootstrap.min.js"></script>
+<script src="vendors/is/is.min.js"></script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=window.scroll"></script>
+<script src="vendors/fontawesome/all.min.js"></script>
+<script src="assets/js/theme.js"></script>
+
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@200;300;400;600;700;900&amp;display=swap" rel="stylesheet">
+
+<!-- Lien vers Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi de commande - FouFouFood</title>
+    <style>
+        /* Styles de base */
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* Styles pour le statut de la commande */
+        .order-status {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            background-color: #007bff;
+            color: white;
+            border-radius: 3px;
+            margin-bottom: 10px;
+        }
+
+        /* Styles pour la barre de progression */
+        .refresh-progress {
+            width: 100%;
+            height: 4px;
+            background-color: #ddd;
+            border-radius: 2px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #28a745;
+            width: 0%;
+            transition: width 1s linear;
+        }
+
+        /* Styles pour les boutons */
+        .button-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .refresh-btn {
+            padding: 10px 20px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .refresh-btn.manual {
+            background-color: #28a745;
+        }
+
+        .refresh-btn.auto {
+            background-color: #007bff;
+        }
+
+        .refresh-btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        /* Animation de rafraîchissement */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .refresh-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;s
+            border: 2px solid #fff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+        }
+
+        .spinning {
+            animation: spin 1s linear infinite;
+        }
+
+        /* Notification de mise à jour */
+        .update-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #28a745;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Suivi de votre commande</h1>
+        
+        <div class="order-status">
+            <div class="status-badge" id="orderStatus">En cours de traitement</div>
+            <div id="orderId"></div>
+        </div>
+
+        <div class="refresh-progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="order-details" id="orderDetails">
+            Chargement des détails de la commande...
+        </div>
+
+        <div class="button-container">
+            <button class="refresh-btn manual" onclick="manualRefresh()" id="manualRefreshBtn">
+                <span class="refresh-icon" id="refreshIcon"></span>
+                Rafraîchir maintenant
+            </button>
+            <button class="refresh-btn auto" onclick="toggleAutoRefresh()" id="autoRefreshBtn">
+                Arrêter le rafraîchissement auto
+            </button>
+        </div>
+    </div>
+
+    <div class="update-notification" id="updateNotification">
+        Les informations ont été mises à jour !
+    </div>
+
+    <script>
+   updateCart() {
+      const cartItems = document.getElementById('cartItems');
+      cartItems.innerHTML = '';
+
+      this.items.forEach(item => {
+          const itemElement = document.createElement('div');
+          itemElement.className = 'cart-item';
+          itemElement.innerHTML = `
+              <div class="item-details">
+                  <h3>${item.name}</h3>
+                  <p>${item.price.toFixed(2)}€</p>
+              </div>
+              <div class="quantity-controls">
+                  <button class="quantity-btn" onclick="cart.updateQuantity(${item.id}, -1)">-</button>
+                  <span>${item.quantity}</span>
+                  <button class="quantity-btn" onclick="cart.updateQuantity(${item.id}, 1)">+</button>
+              </div>
+          `;
+          cartItems.appendChild(itemElement);
+      });
+
+      const { subtotal, total } = this.calculateTotal();
+      document.getElementById('subtotal').textContent = subtotal.toFixed(2);
+      document.getElementById('total').textContent = total.toFixed(2);
+  }
+}
+
+class OrderTracker {
+  constructor() {
+      this.currentStatus = 'received';
+      this.orderId = null;
+      this.updateInterval = null;
+      this.orderDetails = {
+          restaurant: '',
+          address: '',
+          deliveryPerson: ''
+      };
+  }
+
+  startTracking(orderId) {
+      this.orderId = orderId;
+      this.showOrderTracking();
+      this.startAutoUpdate();
+  }
+
+  showOrderTracking() {
+      document.getElementById('cartSection').style.display = 'none';
+      document.getElementById('orderTracking').style.display = 'block';
+      this.updateOrderDetails();
+  }
+
+  updateOrderDetails() {
+      document.getElementById('orderNumber').textContent = this.orderId;
+      document.getElementById('restaurantName').textContent = this.orderDetails.restaurant;
+      document.getElementById('deliveryAddress').textContent = this.orderDetails.address;
+      document.getElementById('deliveryPerson').textContent = this.orderDetails.deliveryPerson || 'En attente d\'assignation';
+  }
+
+  startAutoUpdate() {
+      this.updateInterval = setInterval(() => {
+          this.checkOrderStatus();
+      }, 60000); // Mise à jour toutes les minutes
+  }
+
+  stopAutoUpdate() {
+      if (this.updateInterval) {
+          clearInterval(this.updateInterval);
+      }
+  }
+
+  async checkOrderStatus() {
+      try {
+          // Simulation d'appel API
+          const response = await this.fetchOrderStatus(this.orderId);
+          this.updateStatus(response.status, response.deliveryPerson);
+      } catch (error) {
+          this.showNotification('Erreur lors de la mise à jour du statut');
+      }
+  }
+
+  async fetchOrderStatus(orderId) {
+      // Simulation d'appel API - À remplacer par votre véritable appel API
+      return new Promise((resolve) => {
+          setTimeout(() => {
+              const statuses = ['received', 'preparing', 'ready', 'delivering', 'delivered'];
+              const currentIndex = statuses.indexOf(this.currentStatus);
+              const nextStatus = currentIndex < statuses.length - 1 ? 
+                  statuses[currentIndex + 1] : this.currentStatus;
+
+              resolve({
+                  status: nextStatus,
+                  deliveryPerson: nextStatus === 'delivering' ? 'Jean Dupont' : null
+              });
+          }, 1000);
+      });
+  }
+
+  updateStatus(newStatus, deliveryPerson) {
+      const statusSteps = document.querySelectorAll('.status-step');
+      const statusIndex = ['received', 'preparing', 'ready', 'delivering', 'delivered']
+          .indexOf(newStatus);
+
+      statusSteps.forEach((step, index) => {
+          if (index <= statusIndex) {
+              step.classList.add('active');
+          } else {
+              step.classList.remove('active');
+          }
+      });
+
+      if (this.currentStatus !== newStatus) {
+          this.currentStatus = newStatus;
+          this.showNotification(`Statut de la commande mis à jour: ${newStatus}`);
+      }
+
+      if (deliveryPerson && this.orderDetails.deliveryPerson !== deliveryPerson) {
+          this.orderDetails.deliveryPerson = deliveryPerson;
+          this.updateOrderDetails();
+          this.showNotification(`Livreur assigné: ${deliveryPerson}`);
+      }
+  }
+
+  showNotification(message) {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.style.display = 'block';
+
+      setTimeout(() => {
+          notification.style.display = 'none';
+      }, 3000);
+  }
+}
+
+// Initialisation
+const cart = new Cart();
+const orderTracker = new OrderTracker();
+
+// Exemple d'articles (à remplacer par vos données réelles)
+const sampleItems = [
+  { id: 1, name: 'Pizza Margherita', price: 12.99 },
+  { id: 2, name: 'Burger Classic', price: 9.99 },
+  { id: 3, name: 'Salade César', price: 8.99 }
+];
+
+// Ajout d'articles d'exemple au panier
+sampleItems.forEach(item => cart.addItem(item));
+
+// Gestionnaire d'événements
+document.getElementById('checkoutBtn').addEventListener('click', () => {
+  if (cart.items.length > 0) {
+      // Simulation de création de commande
+      const orderId = 'CMD' + Math.floor(Math.random() * 1000000);
+      orderTracker.orderDetails = {
+          restaurant: 'Restaurant Example',
+          address: '123 Rue de la Livraison',
+          deliveryPerson: ''
+      };
+      orderTracker.startTracking(orderId);
+  }
+});
+    </script>
+</body>
+</html>
